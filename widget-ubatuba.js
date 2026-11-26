@@ -2135,6 +2135,23 @@ setInterval(function(){var el=document.getElementById('q-step-error');if(!el)ret
                             console.log('[PL] fotos da variante:', allProdImgs.length);
                         }
                     } catch (_plE) {}
+                    // ── Referências fixas por produto (26/11/2026, Lucas — regra da Menina Flor) ─────────
+                    // referencia.json: slug -> [armação sozinha sem clip, rosto da modelo sem clip]. Vence a galeria
+                    // (arte, "como medir", foto com o clip solar). O gerador não refiltra (ref_fixa=1).
+                    try {
+                        var _slugRef = (location.pathname.match(/\/produtos\/([^/?#]+)/) || [])[1] || '';
+                        if (_slugRef) {
+                            var _mapRef = await Promise.race([
+                                fetch('https://lucasdecamargosilva.github.io/nuvemshopubatuba/referencia.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+                                new Promise(function (r) { setTimeout(function () { r({}); }, 3000); })]) || {};
+                            if (Array.isArray(_mapRef[_slugRef]) && _mapRef[_slugRef].length) {
+                                allProdImgs = _mapRef[_slugRef].slice();
+                                try { fd.delete('variant_ref_index'); } catch (e) {}
+                                fd.append('ref_fixa', '1');
+                                console.log('[PL Ubatuba] referências fixas do produto:', allProdImgs.length);
+                            }
+                        }
+                    } catch (_eRef) {}
                     // ─────────────────────────────────────────────────────────────────────────────
                     let _primaryDone = false, _slot = 1;
                     for (let _pi = 0; _pi < allProdImgs.length; _pi++) {
